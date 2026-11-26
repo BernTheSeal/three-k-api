@@ -23,10 +23,10 @@ const run = async (client: PoolClient | undefined, text: string, params?: any[])
   }
 };
 
-const getExecutor = <T extends Record<string, unknown>>(client?: PoolClient) => {
+const getExecutor = <T>(client?: PoolClient) => {
   return async (text: string, params: any[] = []) => {
     const res = await run(client, text, params);
-    return { ...res, rows: dbHelper.toCamelCase<T>(res.rows) };
+    return { ...res, rows: dbHelper.toCamelCase<T[]>(res.rows) };
   };
 };
 

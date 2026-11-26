@@ -52,31 +52,26 @@ const errorMapper = (error: DatabaseError): ConflictError | InternalServerError 
   });
 };
 
-const toCamelCase = <T extends Record<string, unknown>>(rows: Record<string, unknown>[]): T[] => {
-  const first = rows[0];
+const convertCamelCase = (key: string) => {
+  return key.replace(/_+([a-zA-Z0-9])/g, (_, char: string) => char.toUpperCase());
+};
 
-  if (!first) {
-    return rows as T[];
+const toCamelCase = <T>(value: unknown): T => {
+  if (Array.isArray(value)) {
+    return value.map(toCamelCase) as T;
   }
 
-  const rowKeys = Object.keys(first);
-  const keysMap = new Map<string, string>();
+  if (typeof value === "object" && value !== null && value.constructor === Object) {
+    const result: Record<string, unknown> = {};
 
-  for (const key of rowKeys) {
-    const camelCase = key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
-    keysMap.set(key, camelCase);
-  }
-
-  return rows.map((v) => {
-    const newObj: Record<string, unknown> = {};
-
-    for (const key of rowKeys) {
-      const camelCaseKey = keysMap.get(key) ?? key;
-      newObj[camelCaseKey] = v[key];
+    for (const [key, val] of Object.entries(value)) {
+      result[convertCamelCase(key)] = toCamelCase(val);
     }
 
-    return newObj;
-  }) as T[];
+    return result as T;
+  }
+
+  return value as T;
 };
 
 export const dbHelper = {
