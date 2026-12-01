@@ -1,8 +1,26 @@
-import { Pos, SentenceEntity, SentenceWordEntity, WordEntity } from "@/shared/types/entities";
+import { PosEntity, SentenceEntity, SentenceWordEntity, UserEntity, WordEntity } from "@/shared/types/entities";
 
-type CreateInput = Pick<SentenceEntity, "userId"> & { sentence: string };
-type CreateOutput = {
-  sentenceId: SentenceWordEntity["sentenceId"];
-  words: (Omit<SentenceWordEntity, "sentenceId"> & { word: WordEntity["word"]; pos: Pos })[];
+type WordsEnriched = Omit<SentenceWordEntity, "sentenceId"> & { word: WordEntity["word"] | null; pos: PosEntity["pos"] };
+
+export type CreateInput = Pick<UserEntity, "userId"> & { sentence: string };
+export type CreateOutput = {
+  sentence: SentenceEntity;
+  words: Array<WordsEnriched>;
 };
-export type Create = (input: CreateInput) => Promise<CreateOutput>;
+
+export type ListInput = {
+  paginate: {
+    cursor?: number;
+    limit: number;
+  };
+  by: {
+    userIds: number[];
+    wordIds: number[];
+  };
+};
+export type ListOutput = {
+  nextCursor: number | null;
+  sentences: Array<SentenceEntity & { words: Array<WordsEnriched> }>;
+};
+
+export type RemoveInput = Pick<SentenceEntity, "userId" | "sentenceId">;

@@ -1,4 +1,4 @@
-import { Create } from "./sentence.service.type";
+import { CreateInput, CreateOutput, ListInput, ListOutput, RemoveInput } from "./sentence.service.type";
 import { sentenceUtils } from "./sentence.util";
 import { sentenceHelper } from "./sentence.helper";
 import { sentenceRepo } from "./sentence.repo";
@@ -12,11 +12,13 @@ import { dbProvider } from "@/shared/lib/db/";
 import { BadRequestError, InternalServerError, NotFoundError, UnprocessableContentError } from "@/shared/errors";
 import { Pos } from "@/shared/types/entities";
 
-const create: Create = async (input) => {
+const create = async (input: CreateInput): Promise<CreateOutput> => {
   const { sentence, userId } = input;
 
   const clearedSentence = sentenceUtils.clearSentence(sentence);
+
   const lemmatizedSentence = await lemmatizeAdapter.lemmatize(clearedSentence);
+
   const wordIndexes = await wordService.getWordIdsFromCache({ words: lemmatizedSentence.map((l) => l.lemma) });
 
   if (lemmatizedSentence.length !== wordIndexes.length) {
@@ -42,7 +44,7 @@ const create: Create = async (input) => {
 
   if (unknownWords.length > 0) {
     throw new NotFoundError({
-      message: "Sentence passed validation, but some words were not found in the 3K word list.",
+      message: "Some words were not found in the 3K word list.",
       code: "WORDS_NOT_FOUND",
       details: unknownWords,
     });
@@ -88,27 +90,50 @@ const create: Create = async (input) => {
 
   const withDisplayFlags = sentenceHelper.addDisplayFlags(withIds);
 
-  const sentenceId = await dbProvider.withTransaction(async (client) => {
-    const sentenceResponse = await sentenceRepo.create({ userId }, { client });
-    sentenceWordRepo.createBulk({ sentenceId: sentenceResponse.sentenceId, sentenceWords: withDisplayFlags }, { client });
-    return sentenceResponse.sentenceId;
+  const sentenceResult = await dbProvider.withTransaction(async (client) => {
+    const sentenceResult = await sentenceRepo.create({ userId }, { client });
+    await sentenceWordRepo.createBulk({ sentenceId: sentenceResult.sentenceId, sentenceWords: withDisplayFlags }, { client });
+    return sentenceResult;
   });
 
-  const words = withDisplayFlags.map((e) => ({
-    position: e.position,
-    surfaceForm: e.surfaceForm,
-    word: e.lemma,
-    wordId: e.wordId,
-    pos: e.pos,
-    posId: e.posId,
-    isMergePrev: e.isMergePrev,
-    isCapitalize: e.isCapitalize,
-    isPunc: e.isPunc,
+  const words = withDisplayFlags.map(({ lemma, ...rest }) => ({
+    ...rest,
+    word: rest.isPunc == false ? lemma : null,
   }));
 
-  return { sentenceId, words };
+  return { sentence: sentenceResult, words };
+};
+
+const list = async (input: ListInput): Promise<ListOutput> => {
+  const { limit } = input.paginate;
+
+  const sentences = await sentenceRepo.list({
+    paginate: input.paginate,
+    by: input.by,
+  });
+
+  const hasMore = sentences.length > limit;
+  const clearedSentences = hasMore ? sentences.slice(0, limit) : sentences;
+  const nextCursor = hasMore ? (sentences[sentences.length - 1]?.sentenceId ?? null) : null;
+
+  return { sentences: clearedSentences, nextCursor };
+};
+
+const remove = async (input: RemoveInput): Promise<void> => {
+  const { userId, sentenceId } = input;
+
+  const deletedSentences = await sentenceRepo.remove({ userId, sentenceId });
+
+  if (deletedSentences.length === 0) {
+    throw new NotFoundError({
+      message: "Sentence not found!",
+      code: "SENTENCE_NOT_FOUND",
+    });
+  }
 };
 
 export const sentenceService = {
   create,
+  list,
+  remove,
 };
