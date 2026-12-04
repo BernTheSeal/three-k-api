@@ -1,19 +1,19 @@
-import { WordSummaryEnriched, WordDetailEnriched } from "@/shared/types/enriched/word.enriched";
-import { WordEntity } from "@/shared/types/entities";
-import { ReqPaginate } from "@/shared/types/paginate.type";
-import { WordFilterShape } from "@/shared/types/shapes/word.shape";
-import { FindTxOptions } from "@/shared/types/transaction.type";
+import { LevelEntity, PosEntity, WordEntity, WordPhoneticEntity } from "@/shared/types/entities";
 
-type GetAllResult = Promise<WordEntity[]>;
-export type GetAll = (tx?: FindTxOptions) => GetAllResult;
+export type GetAllResult = WordEntity;
 
-type ListParams = {
-  filters: WordFilterShape;
-  paginate: ReqPaginate;
+export type ListParams = {
+  filters: {
+    search?: string;
+    pos?: Array<PosEntity["pos"]>;
+    level?: Array<LevelEntity["level"]>;
+  };
+  paginate: {
+    offset?: number;
+    limit?: number;
+  };
 };
-type ListResult = Promise<WordSummaryEnriched[]>;
-export type List = (params: ListParams, tx?: FindTxOptions) => ListResult;
+export type ListResult = WordEntity & { pos: Array<PosEntity["pos"]>; level: Array<LevelEntity["level"]>; totalWords: number };
 
-type FindByWordParams = { word: string };
-type FindByWordResult = Promise<WordDetailEnriched[]>;
-export type FindByWord = (params: FindByWordParams, tx?: FindTxOptions) => FindByWordResult;
+export type FindByWordParams = Pick<WordEntity, "word">;
+export type FindByWordResult = WordEntity & Pick<PosEntity, "pos"> & Pick<LevelEntity, "level"> & WordPhoneticEntity;

@@ -1,35 +1,39 @@
 import {
-  Create,
-  FindByTokenHash,
-  FindByTokenHashWithAuthAccount,
-  RevokeByTokenHash,
-  RevokeByFamilyId,
-  RevokeByAuthAccountId,
-  RevokeByAuthAccountIdExceptFamilyId,
+  CreateParams,
+  CreateResult,
+  FindByTokenHashParams,
+  FindByTokenHashResult,
+  FindByTokenHashWithAuthAccountParams,
+  FindByTokenHashWithAuthAccountResult,
+  RevokeByFamilyIdParams,
+  RevokeByTokenHashParams,
+  RevokeByAuthAccountIdParams,
+  RevokeByAuthAccountIdExceptFamilyIdParams,
 } from "./refreshToken.repo.type";
 
 import { dbProvider } from "@/shared/lib/db";
 import { AuthAccountEntity, RefreshTokenEntity } from "@/shared/types/entities";
+import { FindTxOptions, MutateTxOptions } from "@/shared/types/transaction.type";
 
-const create: Create = async (params, tx) => {
+const create = async (params: CreateParams, tx?: MutateTxOptions) => {
   const { tokenHash, authAccountId, familyId, expiresAt } = params;
 
-  const executor = dbProvider.getExecutor<RefreshTokenEntity>(tx?.client);
+  const executor = dbProvider.getExecutor<CreateResult>(tx?.client);
 
-  const response = await executor(
+  const result = await executor(
     `INSERT INTO refresh_tokens (token_hash, auth_account_id, family_id, expires_at)
         VALUES($1, $2, $3, $4)
         `,
     [tokenHash, authAccountId, familyId, expiresAt],
   );
 
-  return response.rows[0]!;
+  return result.rows[0]!;
 };
 
-const findByTokenHash: FindByTokenHash = async (params, tx) => {
+const findByTokenHash = async (params: FindByTokenHashParams, tx?: FindTxOptions) => {
   const { tokenHash } = params;
 
-  const executor = dbProvider.getExecutor<RefreshTokenEntity>(tx?.client);
+  const executor = dbProvider.getExecutor<FindByTokenHashResult>(tx?.client);
   const lock = dbProvider.getLock(tx?.lock);
 
   const response = await executor(
@@ -44,14 +48,14 @@ const findByTokenHash: FindByTokenHash = async (params, tx) => {
   return response.rows[0];
 };
 
-const findByTokenHashWithAuthAccount: FindByTokenHashWithAuthAccount = async (params, tx) => {
+const findByTokenHashWithAuthAccount = async (params: FindByTokenHashWithAuthAccountParams, tx?: FindTxOptions) => {
   const { tokenHash } = params;
 
-  const executor = dbProvider.getExecutor<RefreshTokenEntity & AuthAccountEntity>(tx?.client);
+  const executor = dbProvider.getExecutor<FindByTokenHashWithAuthAccountResult>(tx?.client);
 
   const lock = dbProvider.getLock(tx?.lock);
 
-  const response = await executor(
+  const result = await executor(
     `
       SELECT * FROM refresh_tokens rt
       JOIN auth_accounts aa ON rt.auth_account_id = aa.auth_account_id
@@ -61,10 +65,10 @@ const findByTokenHashWithAuthAccount: FindByTokenHashWithAuthAccount = async (pa
     [tokenHash],
   );
 
-  return response.rows[0];
+  return result.rows[0];
 };
 
-const revokeByTokenHash: RevokeByTokenHash = async (params, tx) => {
+const revokeByTokenHash = async (params: RevokeByTokenHashParams, tx?: MutateTxOptions) => {
   const { tokenHash, revokedReason } = params;
 
   const executor = dbProvider.getExecutor(tx?.client);
@@ -77,7 +81,7 @@ const revokeByTokenHash: RevokeByTokenHash = async (params, tx) => {
   );
 };
 
-const revokeByFamilyId: RevokeByFamilyId = async (params, tx) => {
+const revokeByFamilyId = async (params: RevokeByFamilyIdParams, tx?: MutateTxOptions) => {
   const { familyId, revokedReason } = params;
 
   const executor = dbProvider.getExecutor(tx?.client);
@@ -90,7 +94,7 @@ const revokeByFamilyId: RevokeByFamilyId = async (params, tx) => {
   );
 };
 
-const revokeByAuthAccountId: RevokeByAuthAccountId = async (params, tx) => {
+const revokeByAuthAccountId = async (params: RevokeByAuthAccountIdParams, tx?: MutateTxOptions) => {
   const { authAccountId, revokedReason } = params;
 
   const executor = dbProvider.getExecutor(tx?.client);
@@ -108,7 +112,7 @@ const revokeByAuthAccountId: RevokeByAuthAccountId = async (params, tx) => {
   );
 };
 
-const revokeByAuthAccountIdExceptFamilyId: RevokeByAuthAccountIdExceptFamilyId = async (params, tx) => {
+const revokeByAuthAccountIdExceptFamilyId = async (params: RevokeByAuthAccountIdExceptFamilyIdParams, tx?: MutateTxOptions) => {
   const { familyId, revokedReason, authAccountId } = params;
 
   const executor = dbProvider.getExecutor(tx?.client);

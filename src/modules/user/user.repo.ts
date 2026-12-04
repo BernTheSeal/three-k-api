@@ -1,14 +1,15 @@
-import { Create, FindById, ActivateById } from "./user.repo.type";
+import { ActivateByIdParams, CreateParams, CreateResult, FindByIdParams, FindByIdResult } from "./user.repo.type";
 
 import { dbProvider } from "@/shared/lib/db";
 import { UserEntity } from "@/shared/types/entities";
+import { FindTxOptions, MutateTxOptions } from "@/shared/types/transaction.type";
 
-const create: Create = async (params, tx) => {
+const create = async (params: CreateParams, tx?: MutateTxOptions) => {
   const { username, isActive } = params;
 
-  const executor = dbProvider.getExecutor<UserEntity>(tx?.client);
+  const executor = dbProvider.getExecutor<CreateResult>(tx?.client);
 
-  const response = await executor(
+  const result = await executor(
     `INSERT INTO users (username , is_active)
         VALUES($1, $2)
         RETURNING *
@@ -16,17 +17,17 @@ const create: Create = async (params, tx) => {
     [username, isActive],
   );
 
-  return response.rows[0]!;
+  return result.rows[0]!;
 };
 
-const findById: FindById = async (params, tx) => {
+const findById = async (params: FindByIdParams, tx?: FindTxOptions) => {
   const { userId } = params;
 
-  const executor = dbProvider.getExecutor<UserEntity>(tx?.client);
+  const executor = dbProvider.getExecutor<FindByIdResult>(tx?.client);
 
   const lock = dbProvider.getLock(tx?.lock);
 
-  const response = await executor(
+  const result = await executor(
     `
       SELECT * FROM users
       WHERE user_id = $1
@@ -35,10 +36,10 @@ const findById: FindById = async (params, tx) => {
     [userId],
   );
 
-  return response.rows[0];
+  return result.rows[0];
 };
 
-const activateById: ActivateById = async (params, tx) => {
+const activateById = async (params: ActivateByIdParams, tx?: MutateTxOptions) => {
   const { userId } = params;
 
   const executor = dbProvider.getExecutor(tx?.client);

@@ -94,7 +94,7 @@ const list = async (params: ListParams, tx?: FindTxOptions) => {
 
 const remove = async (params: RemoveParams, tx?: MutateTxOptions) => {
   const { userId, sentenceId } = params;
-  const executor = dbProvider.getExecutor<RemoveResult>();
+  const executor = dbProvider.getExecutor<RemoveResult>(tx?.client);
 
   const result = await executor(
     `

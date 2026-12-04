@@ -1,18 +1,26 @@
+import { SetInput, GetInput, GetOutput } from "./dictionary.cache.type";
+
 import { cacheProvider } from "@/shared/lib/cache/cache.provider";
 import { dictionaryConfig } from "@/shared/config/dictionary.config";
-import { WordSenseShape } from "@/shared/types/shapes/word.shape";
 
 const NAMESPACE = dictionaryConfig.cache.namespace;
 const VERSION = dictionaryConfig.cache.version;
 const TTL = dictionaryConfig.cache.ttlSec;
 
-export const setSensesCache = async (word: string, value: Record<string, WordSenseShape[]>): Promise<void> => {
-  const key = cacheProvider.keyBuilder(NAMESPACE, VERSION, word);
-  await cacheProvider.set(key, value, TTL);
+const set = async (input: SetInput) => {
+  const { key, value } = input;
+  const cacheKey = cacheProvider.keyBuilder(NAMESPACE, VERSION, key);
+  await cacheProvider.set(cacheKey, value, TTL);
 };
 
-export const getSensesCache = async (word: string): Promise<Record<string, WordSenseShape[]> | null> => {
-  const key = cacheProvider.keyBuilder(NAMESPACE, VERSION, word);
-  const value = await cacheProvider.get(key);
-  return value !== null ? (value as Record<string, WordSenseShape[]>) : null;
+const get = async (input: GetInput): Promise<GetOutput | null> => {
+  const { key } = input;
+  const cacheKey = cacheProvider.keyBuilder(NAMESPACE, VERSION, key);
+  const value = await cacheProvider.get(cacheKey);
+  return value !== null ? (value as GetOutput) : null;
+};
+
+export const dictionaryCache = {
+  set,
+  get,
 };

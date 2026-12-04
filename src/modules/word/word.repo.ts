@@ -1,18 +1,17 @@
-import { List, FindByWord, GetAll } from "./word.repo.type";
+import { FindByWordParams, FindByWordResult, GetAllResult, ListParams, ListResult } from "./word.repo.type";
 
 import { dbProvider } from "@/shared/lib/db";
-import { WordSummaryEnriched, WordDetailEnriched } from "@/shared/types/enriched/word.enriched";
-import { WordEntity } from "@/shared/types/entities";
+import { FindTxOptions } from "@/shared/types/transaction.type";
 
-const getAll: GetAll = async (tx) => {
-  const executor = dbProvider.getExecutor<WordEntity>(tx?.client);
+const getAll = async (tx?: FindTxOptions) => {
+  const executor = dbProvider.getExecutor<GetAllResult>(tx?.client);
 
-  const response = await executor(`SELECT * FROM words`, []);
+  const result = await executor(`SELECT * FROM words`, []);
 
-  return response.rows;
+  return result.rows;
 };
 
-const list: List = async (params, tx) => {
+const list = async (params: ListParams, tx?: FindTxOptions) => {
   const { offset, limit } = params.paginate;
   const { search, pos, level } = params.filters;
 
@@ -36,9 +35,9 @@ const list: List = async (params, tx) => {
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
-  const executor = dbProvider.getExecutor<WordSummaryEnriched>(tx?.client);
+  const executor = dbProvider.getExecutor<ListResult>(tx?.client);
 
-  const response = await executor(
+  const result = await executor(
     `
       WITH enriched_words AS (
         SELECT 
@@ -72,17 +71,17 @@ const list: List = async (params, tx) => {
     queryParams,
   );
 
-  return response.rows;
+  return result.rows;
 };
 
-const findByWord: FindByWord = async (params, tx) => {
+const findByWord = async (params: FindByWordParams, tx?: FindTxOptions) => {
   const { word } = params;
 
-  const executor = dbProvider.getExecutor<WordDetailEnriched>(tx?.client);
+  const executor = dbProvider.getExecutor<FindByWordResult>(tx?.client);
 
   const lock = dbProvider.getLock(tx?.lock);
 
-  const response = await executor(
+  const result = await executor(
     `
         SELECT 
           w.word_id,
@@ -100,7 +99,7 @@ const findByWord: FindByWord = async (params, tx) => {
     [word],
   );
 
-  return response.rows;
+  return result.rows;
 };
 
 export const wordRepo = {

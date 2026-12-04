@@ -1,43 +1,48 @@
 import { Profile } from "passport-google-oauth20";
-import { AuthAccountEntity, RefreshTokenEntity } from "@/shared/types/entities";
-import {
-  AuthTokensShape,
-  RegistrationCredentialShape,
-  UserAuthInfoShape,
-  PasswordChangeShape,
-} from "@/shared/types/shapes/auth.shape";
+import { AuthAccountEntity, RefreshTokenEntity, UserEntity } from "@/shared/types/entities";
 
-type RegisterInput = RegistrationCredentialShape;
-type RegisterOutput = Promise<AuthTokensShape & UserAuthInfoShape>;
-export type Register = (input: RegisterInput) => RegisterOutput;
+export type RegisterInput = Pick<AuthAccountEntity, "email"> & Pick<UserEntity, "username"> & { password: string };
+export type RegisterOutput = {
+  user: UserEntity;
+  authAccount: Omit<AuthAccountEntity, "passwordHash">;
+  accessToken: string;
+  refreshToken: string;
+};
 
-type LoginInput = Omit<RegistrationCredentialShape, "username">;
-type LoginOutput = Promise<AuthTokensShape & UserAuthInfoShape>;
-export type Login = (input: LoginInput) => LoginOutput;
+export type LoginInput = Pick<AuthAccountEntity, "email"> & { password: string };
+export type LoginOutput = {
+  user: UserEntity;
+  authAccount: Omit<AuthAccountEntity, "passwordHash">;
+  accessToken: string;
+  refreshToken: string;
+};
 
-type LoginGoogleInput = { userGoogle: Profile };
-type LoginGoogleOutput = Promise<AuthTokensShape & UserAuthInfoShape>;
-export type LoginGoogle = (input: LoginGoogleInput) => LoginGoogleOutput;
+export type LoginGoogleInput = { userGoogle: Profile };
+export type LoginGoogleOutput = {
+  user: UserEntity;
+  authAccount: Omit<AuthAccountEntity, "passwordHash">;
+  accessToken: string;
+  refreshToken: string;
+};
 
-type RefreshInput = { cookie?: string };
-type RefreshOutput = Promise<AuthTokensShape>;
-export type Refresh = (input: RefreshInput) => RefreshOutput;
+export type RefreshInput = { cookie?: string };
+export type RefreshOutput = { accessToken: string; refreshToken: string };
 
-type LogoutInput = { cookie?: string };
-type LogoutOutput = Promise<{ isAlreadyLoggedOut: boolean }>;
-export type Logout = (input: LogoutInput) => LogoutOutput;
+export type LogoutInput = { cookie?: string };
+export type LogoutOutput = { isAlreadyLoggedOut: boolean };
 
-type RequestEmailVerificationInput = Pick<AuthAccountEntity, "authAccountId">;
-export type RequestEmailVerification = (input: RequestEmailVerificationInput) => Promise<void>;
+export type RequestEmailVerificationInput = Pick<AuthAccountEntity, "authAccountId">;
 
-type VerifyEmailInput = { token: string };
-export type VerifyEmail = (input: VerifyEmailInput) => Promise<void>;
+export type VerifyEmailInput = { token: string };
 
-type ChangePasswordInput = Pick<AuthAccountEntity, "authAccountId"> & Pick<RefreshTokenEntity, "familyId"> & PasswordChangeShape;
-export type ChangePassword = (input: ChangePasswordInput) => Promise<void>;
+export type ChangePasswordInput = {
+  familyId: RefreshTokenEntity["familyId"];
+  authAccountId: AuthAccountEntity["authAccountId"];
+  currentPassword: string;
+  newPassword: string;
+  newPasswordConfirm: string;
+};
 
-type ForgotPasswordInput = Pick<RegistrationCredentialShape, "email">;
-export type ForgotPassword = (input: ForgotPasswordInput) => Promise<void>;
+export type ForgotPasswordInput = Pick<AuthAccountEntity, "email">;
 
-type ResetPasswordInput = { token: string } & Omit<PasswordChangeShape, "currentPassword">;
-export type ResetPassword = (input: ResetPasswordInput) => Promise<void>;
+export type ResetPasswordInput = { token: string; newPassword: string; newPasswordConfirm: string };

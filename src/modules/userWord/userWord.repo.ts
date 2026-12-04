@@ -1,14 +1,14 @@
-import { Create, Remove, Update } from "./userWord.repo.type";
+import { CreateParams, CreateResult, RemoveParams, RemoveResult, UpdateParams, UpdateResult } from "./userWord.repo.type";
 
 import { dbProvider } from "@/shared/lib/db";
-import { UserWordEntity } from "@/shared/types/entities";
+import { MutateTxOptions } from "@/shared/types/transaction.type";
 
-const create: Create = async (params, tx) => {
+const create = async (params: CreateParams, tx?: MutateTxOptions) => {
   const { userId, wordId, status, note, isFavorite } = params;
 
-  const executor = dbProvider.getExecutor<UserWordEntity>(tx?.client);
+  const executor = dbProvider.getExecutor<CreateResult>(tx?.client);
 
-  const response = await executor(
+  const result = await executor(
     `
     INSERT INTO user_words(user_id, word_id, status, is_favorite, note) 
     values($1, $2, $3, $4, $5)
@@ -17,15 +17,15 @@ const create: Create = async (params, tx) => {
     [userId, wordId, status, isFavorite, note],
   );
 
-  return response.rows[0]!;
+  return result.rows[0]!;
 };
 
-const remove: Remove = async (params, tx) => {
+const remove = async (params: RemoveParams, tx?: MutateTxOptions) => {
   const { wordId, userId } = params;
 
-  const executor = dbProvider.getExecutor<Pick<UserWordEntity, "wordId">>(tx?.client);
+  const executor = dbProvider.getExecutor<RemoveResult>(tx?.client);
 
-  const response = await executor(
+  const result = await executor(
     `
     DELETE FROM user_words 
     WHERE user_id = $1 AND word_id = $2 
@@ -34,10 +34,10 @@ const remove: Remove = async (params, tx) => {
     [userId, wordId],
   );
 
-  return response.rows[0];
+  return result.rows[0];
 };
 
-const update: Update = async (params, tx) => {
+const update = async (params: UpdateParams, tx?: MutateTxOptions) => {
   const { userId, wordId, ...conditions } = params;
 
   const queryConditions: string[] = [];
@@ -56,9 +56,9 @@ const update: Update = async (params, tx) => {
 
   const conditionsForSql = queryConditions.join(", ");
 
-  const executor = dbProvider.getExecutor<UserWordEntity>(tx?.client);
+  const executor = dbProvider.getExecutor<UpdateResult>(tx?.client);
 
-  const response = await executor(
+  const result = await executor(
     `
     UPDATE user_words
     SET
@@ -70,7 +70,7 @@ const update: Update = async (params, tx) => {
     queryParams,
   );
 
-  return response.rows[0];
+  return result.rows[0];
 };
 
 export const userWordRepo = {

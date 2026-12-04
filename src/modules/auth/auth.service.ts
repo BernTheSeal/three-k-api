@@ -3,24 +3,30 @@ import { refreshTokenRepo } from "./refreshToken/refreshToken.repo";
 import { authTokenRepo } from "./authToken/authToken.repo";
 import { authHelper } from "./auth.helper";
 import { authEmail } from "./auth.email";
+
 import {
-  Register,
-  Login,
-  LoginGoogle,
-  Refresh,
-  Logout,
-  RequestEmailVerification,
-  VerifyEmail,
-  ChangePassword,
-  ForgotPassword,
-  ResetPassword,
+  RegisterInput,
+  RegisterOutput,
+  LoginInput,
+  LoginOutput,
+  LoginGoogleInput,
+  LoginGoogleOutput,
+  RefreshInput,
+  RefreshOutput,
+  LogoutInput,
+  LogoutOutput,
+  RequestEmailVerificationInput,
+  VerifyEmailInput,
+  ChangePasswordInput,
+  ForgotPasswordInput,
+  ResetPasswordInput,
 } from "./auth.service.type";
 
 import { userRepo } from "@/modules/user";
 import { NotFoundError, UnauthorizedError, BadRequestError, InternalServerError, RefreshTokenError } from "@/shared/errors";
 import { dbProvider } from "@/shared/lib/db";
 
-const register: Register = async (input) => {
+const register = async (input: RegisterInput): Promise<RegisterOutput> => {
   const { email, username, password } = input;
 
   const hashedPassword = await authHelper.hashPassword(password);
@@ -59,7 +65,7 @@ const register: Register = async (input) => {
 
   const accessToken = authHelper.generateAccessToken(user.userId, familyId, authAccount.authAccountId);
 
-  const { passwordHash, userId, ...safeAuthAccount } = authAccount;
+  const { passwordHash, ...safeAuthAccount } = authAccount;
 
   return {
     accessToken,
@@ -69,7 +75,7 @@ const register: Register = async (input) => {
   };
 };
 
-const login: Login = async (input) => {
+const login = async (input: LoginInput): Promise<LoginOutput> => {
   const { email, password } = input;
 
   const authAccount = await authAccountRepo.findByProviderAccountId({
@@ -107,7 +113,7 @@ const login: Login = async (input) => {
 
   const accessToken = authHelper.generateAccessToken(user.userId, familyId, authAccount.authAccountId);
 
-  const { userId, passwordHash, ...safeAuthAccount } = authAccount;
+  const { passwordHash, ...safeAuthAccount } = authAccount;
 
   return {
     user,
@@ -117,7 +123,7 @@ const login: Login = async (input) => {
   };
 };
 
-const loginGoogle: LoginGoogle = async (input) => {
+const loginGoogle = async (input: LoginGoogleInput): Promise<LoginGoogleOutput> => {
   const { userGoogle } = input;
 
   if (!userGoogle) {
@@ -158,7 +164,7 @@ const loginGoogle: LoginGoogle = async (input) => {
 
     const accessToken = authHelper.generateAccessToken(user.userId, familyId, authAccount.authAccountId);
 
-    const { userId, passwordHash, ...safeAuthAccount } = authAccount;
+    const { passwordHash, ...safeAuthAccount } = authAccount;
 
     return {
       user,
@@ -201,7 +207,7 @@ const loginGoogle: LoginGoogle = async (input) => {
 
     const accessToken = authHelper.generateAccessToken(data.user.userId, familyId, data.authAccount.authAccountId);
 
-    const { userId, passwordHash, ...safeAuthAccount } = data.authAccount;
+    const { passwordHash, ...safeAuthAccount } = data.authAccount;
 
     return {
       user: data.user,
@@ -212,7 +218,7 @@ const loginGoogle: LoginGoogle = async (input) => {
   }
 };
 
-const refresh: Refresh = async (input) => {
+const refresh = async (input: RefreshInput): Promise<RefreshOutput> => {
   const { cookie } = input;
 
   if (!cookie) {
@@ -310,7 +316,7 @@ const refresh: Refresh = async (input) => {
   return { accessToken, refreshToken: newRawRefreshToken };
 };
 
-const logout: Logout = async (input) => {
+const logout = async (input: LogoutInput): Promise<LogoutOutput> => {
   const { cookie } = input;
   let isAlreadyLoggedOut = true;
 
@@ -347,7 +353,7 @@ const logout: Logout = async (input) => {
   return { isAlreadyLoggedOut: false };
 };
 
-const requestEmailVerification: RequestEmailVerification = async (input) => {
+const requestEmailVerification = async (input: RequestEmailVerificationInput) => {
   const { authAccountId } = input;
 
   const token = authHelper.generateVerifyEmailToken();
@@ -398,7 +404,7 @@ const requestEmailVerification: RequestEmailVerification = async (input) => {
   });
 };
 
-const verifyEmail: VerifyEmail = async (input) => {
+const verifyEmail = async (input: VerifyEmailInput) => {
   const { token } = input;
 
   const hashedToken = authHelper.hashAuthToken(token);
@@ -437,7 +443,7 @@ const verifyEmail: VerifyEmail = async (input) => {
   });
 };
 
-const changePassword: ChangePassword = async (input) => {
+const changePassword = async (input: ChangePasswordInput) => {
   const { currentPassword, newPassword, newPasswordConfirm, authAccountId, familyId } = input;
 
   if (newPassword !== newPasswordConfirm) {
@@ -484,7 +490,7 @@ const changePassword: ChangePassword = async (input) => {
   });
 };
 
-const forgotPassword: ForgotPassword = async (input) => {
+const forgotPassword = async (input: ForgotPasswordInput) => {
   const { email } = input;
 
   const token = authHelper.generateResetPasswordToken();
@@ -535,7 +541,7 @@ const forgotPassword: ForgotPassword = async (input) => {
   }
 };
 
-const resetPassword: ResetPassword = async (input) => {
+const resetPassword = async (input: ResetPasswordInput) => {
   const { token, newPassword, newPasswordConfirm } = input;
 
   if (newPassword !== newPasswordConfirm) {

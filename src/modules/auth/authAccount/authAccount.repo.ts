@@ -1,14 +1,26 @@
-import { Create, FindById, FindByProviderAccountId, FindByEmail, VerifyById, UpdatePassword } from "./authAccount.repo.type";
+import {
+  CreateResult,
+  CreateParams,
+  FindByIdParams,
+  FindByIdResult,
+  FindByProviderAccountIdParams,
+  FindByProviderAccountIdResult,
+  FindByEmailParams,
+  FindByEmailResult,
+  VerifyByIdParams,
+  UpdatePasswordParams,
+} from "./authAccount.repo.type";
 
 import { dbProvider } from "@/shared/lib/db/";
 import { AuthAccountEntity } from "@/shared/types/entities";
+import { FindTxOptions, MutateTxOptions } from "@/shared/types/transaction.type";
 
-const create: Create = async (params, tx) => {
+const create = async (params: CreateParams, tx?: MutateTxOptions) => {
   const { userId, provider, providerAccountId, email, passwordHash, isVerified } = params;
 
-  const executor = dbProvider.getExecutor<AuthAccountEntity>(tx?.client);
+  const executor = dbProvider.getExecutor<CreateResult>(tx?.client);
 
-  const response = await executor(
+  const result = await executor(
     `
       INSERT INTO auth_accounts (user_id, provider, provider_account_id, email, password_hash, is_verified)
       VALUES($1, $2, $3, $4, $5 , $6)
@@ -17,17 +29,17 @@ const create: Create = async (params, tx) => {
     [userId, provider, providerAccountId, email, passwordHash, isVerified],
   );
 
-  return response.rows[0]!;
+  return result.rows[0]!;
 };
 
-const findById: FindById = async (params, tx) => {
+const findById = async (params: FindByIdParams, tx?: FindTxOptions) => {
   const { authAccountId, provider } = params;
 
-  const executor = dbProvider.getExecutor<AuthAccountEntity>(tx?.client);
+  const executor = dbProvider.getExecutor<FindByIdResult>(tx?.client);
 
   const lock = dbProvider.getLock(tx?.lock);
 
-  const response = await executor(
+  const result = await executor(
     `
       SELECT * FROM auth_accounts
       WHERE auth_account_id = $1 AND provider = $2
@@ -36,17 +48,17 @@ const findById: FindById = async (params, tx) => {
     [authAccountId, provider],
   );
 
-  return response.rows[0];
+  return result.rows[0];
 };
 
-const findByProviderAccountId: FindByProviderAccountId = async (params, tx) => {
+const findByProviderAccountId = async (params: FindByProviderAccountIdParams, tx?: FindTxOptions) => {
   const { providerAccountId, provider } = params;
 
-  const executor = dbProvider.getExecutor<AuthAccountEntity>(tx?.client);
+  const executor = dbProvider.getExecutor<FindByProviderAccountIdResult>(tx?.client);
 
   const lock = dbProvider.getLock(tx?.lock);
 
-  const response = await executor(
+  const result = await executor(
     `
       SELECT * FROM auth_accounts
       WHERE provider = $1 AND provider_account_id = $2
@@ -55,17 +67,17 @@ const findByProviderAccountId: FindByProviderAccountId = async (params, tx) => {
     [provider, providerAccountId],
   );
 
-  return response.rows[0];
+  return result.rows[0];
 };
 
-const findByEmail: FindByEmail = async (params, tx) => {
+const findByEmail = async (params: FindByEmailParams, tx?: FindTxOptions) => {
   const { email, provider } = params;
 
-  const executor = dbProvider.getExecutor<AuthAccountEntity>(tx?.client);
+  const executor = dbProvider.getExecutor<FindByEmailResult>(tx?.client);
 
   const lock = dbProvider.getLock(tx?.lock);
 
-  const response = await executor(
+  const result = await executor(
     `
     SELECT * FROM auth_accounts 
     WHERE email = $1 AND provider = $2
@@ -74,10 +86,10 @@ const findByEmail: FindByEmail = async (params, tx) => {
     [email, provider],
   );
 
-  return response.rows[0];
+  return result.rows[0];
 };
 
-const verifyById: VerifyById = async (params, tx) => {
+const verifyById = async (params: VerifyByIdParams, tx?: MutateTxOptions) => {
   const { authAccountId } = params;
 
   const executor = dbProvider.getExecutor(tx?.client);
@@ -92,7 +104,7 @@ const verifyById: VerifyById = async (params, tx) => {
   );
 };
 
-const updatePassword: UpdatePassword = async (params, tx) => {
+const updatePassword = async (params: UpdatePasswordParams, tx?: MutateTxOptions) => {
   const { authAccountId, passwordHash } = params;
 
   const executor = dbProvider.getExecutor(tx?.client);

@@ -1,14 +1,15 @@
-import { Create, FindByToken, Revoke, MarkAsUsed } from "./authToken.repo.type";
+import { CreateParams, CreateResult, FindByTokenParams, MarkAsUsedParams, RevokeParams } from "./authToken.repo.type";
 
 import { dbProvider } from "@/shared/lib/db";
 import { AuthTokenEntity } from "@/shared/types/entities";
+import { FindTxOptions, MutateTxOptions } from "@/shared/types/transaction.type";
 
-const create: Create = async (params, tx) => {
+const create = async (params: CreateParams, tx?: MutateTxOptions) => {
   const { authAccountId, tokenHash, tokenType, expiresAt } = params;
 
-  const executor = dbProvider.getExecutor<AuthTokenEntity>(tx?.client);
+  const executor = dbProvider.getExecutor<CreateResult>(tx?.client);
 
-  const response = await executor(
+  const result = await executor(
     `
         INSERT INTO auth_tokens (auth_account_id, token_hash , token_type, expires_at)
         VALUES($1, $2, $3, $4)  
@@ -17,17 +18,17 @@ const create: Create = async (params, tx) => {
     [authAccountId, tokenHash, tokenType, expiresAt],
   );
 
-  return response.rows[0]!;
+  return result.rows[0]!;
 };
 
-const findByToken: FindByToken = async (params, tx) => {
+const findByToken = async (params: FindByTokenParams, tx?: FindTxOptions) => {
   const { tokenHash } = params;
 
   const executor = dbProvider.getExecutor<AuthTokenEntity>(tx?.client);
 
   const lock = dbProvider.getLock(tx?.lock);
 
-  const response = await executor(
+  const result = await executor(
     ` 
       SELECT * FROM auth_tokens
       WHERE token_hash = $1
@@ -35,10 +36,10 @@ const findByToken: FindByToken = async (params, tx) => {
     [tokenHash],
   );
 
-  return response.rows[0];
+  return result.rows[0];
 };
 
-const revoke: Revoke = async (params, tx) => {
+const revoke = async (params: RevokeParams, tx?: MutateTxOptions) => {
   const { authAccountId, tokenType } = params;
 
   const executor = dbProvider.getExecutor(tx?.client);
@@ -57,7 +58,7 @@ const revoke: Revoke = async (params, tx) => {
   );
 };
 
-const markAsUsed: MarkAsUsed = async (params, tx) => {
+const markAsUsed = async (params: MarkAsUsedParams, tx?: MutateTxOptions) => {
   const { authTokenId } = params;
 
   const executor = dbProvider.getExecutor(tx?.client);

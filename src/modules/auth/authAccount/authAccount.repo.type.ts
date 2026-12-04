@@ -1,27 +1,17 @@
 import { AuthAccountEntity, LocalAuthAccount } from "@/shared/types/entities";
-import { FindTxOptions, MutateTxOptions } from "@/shared/types/transaction.type";
 
-type CreateParams = Omit<AuthAccountEntity, "authAccountId" | "createdAt" | "updatedAt">;
-type CreateResult = Promise<AuthAccountEntity>;
-export type Create = (params: CreateParams, tx?: MutateTxOptions) => CreateResult;
+export type CreateParams = Omit<AuthAccountEntity, "authAccountId" | "createdAt" | "updatedAt">;
+export type CreateResult = AuthAccountEntity;
 
-type FindByIdParams = Pick<AuthAccountEntity, "authAccountId" | "provider">;
-type FindByIdResult = Promise<AuthAccountEntity | undefined>;
-export type FindById = (params: FindByIdParams, tx?: FindTxOptions) => FindByIdResult;
+export type FindByIdParams = Pick<AuthAccountEntity, "authAccountId" | "provider">;
+export type FindByIdResult = AuthAccountEntity;
 
-type FindByProviderAccountIdParams = Pick<AuthAccountEntity, "providerAccountId" | "provider">;
-type FindByProviderAccountIdResult = Promise<AuthAccountEntity | undefined>;
-export type FindByProviderAccountId = (
-  params: FindByProviderAccountIdParams,
-  tx?: FindTxOptions,
-) => FindByProviderAccountIdResult;
+export type FindByProviderAccountIdParams = Pick<AuthAccountEntity, "providerAccountId" | "provider">;
+export type FindByProviderAccountIdResult = AuthAccountEntity;
 
-type FindByEmailParams = Pick<AuthAccountEntity, "email" | "provider">;
-type FindByEmailResult = Promise<AuthAccountEntity | undefined>;
-export type FindByEmail = (params: FindByEmailParams, tx?: FindTxOptions) => FindByEmailResult;
+export type FindByEmailParams = Pick<AuthAccountEntity, "email" | "provider">;
+export type FindByEmailResult = AuthAccountEntity;
 
-type VerifyByIdParams = Pick<AuthAccountEntity, "authAccountId">;
-export type VerifyById = (params: VerifyByIdParams, tx?: MutateTxOptions) => Promise<void>;
+export type VerifyByIdParams = Pick<AuthAccountEntity, "authAccountId">;
 
-type UpdatePasswordParams = Pick<LocalAuthAccount, "authAccountId" | "passwordHash">;
-export type UpdatePassword = (params: UpdatePasswordParams, tx?: MutateTxOptions) => Promise<void>;
+export type UpdatePasswordParams = Pick<LocalAuthAccount, "authAccountId" | "passwordHash">;

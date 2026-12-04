@@ -1,13 +1,13 @@
-import { Create, Remove, Update } from "./userWord.service.type";
+import { CreateInput, CreateOutput, RemoveInput, RemoveOutput, UpdateInput, UpdateOutput } from "./userWord.service.type";
 import { userWordRepo } from "./userWord.repo";
 
 import { NotFoundError } from "@/shared/errors";
 
-const create: Create = async (input) => {
+const create = async (input: CreateInput): Promise<CreateOutput> => {
   return userWordRepo.create(input);
 };
 
-const remove: Remove = async (input) => {
+const remove = async (input: RemoveInput): Promise<RemoveOutput> => {
   const removedUserWord = await userWordRepo.remove(input);
 
   if (!removedUserWord) {
@@ -17,7 +17,7 @@ const remove: Remove = async (input) => {
   return removedUserWord;
 };
 
-const update: Update = async (input) => {
+const update = async (input: UpdateInput): Promise<UpdateOutput> => {
   const updatedUserWord = await userWordRepo.update(input);
 
   if (!updatedUserWord) {

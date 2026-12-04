@@ -1,7 +1,9 @@
-import { dbProvider } from "@/shared/lib/db";
-import { CreateBulk } from "./sentenceWord.repo.type";
+import { CreateBulkParams } from "./sentenceWord.repo.type";
 
-const createBulk: CreateBulk = async (params, tx) => {
+import { dbProvider } from "@/shared/lib/db";
+import { MutateTxOptions } from "@/shared/types/transaction.type";
+
+const createBulk = async (params: CreateBulkParams, tx?: MutateTxOptions) => {
   const { sentenceId, sentenceWords } = params;
   const executor = dbProvider.getExecutor(tx?.client);
 

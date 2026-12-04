@@ -1,6 +1,15 @@
 import { wordRepo } from "./word.repo";
 import { wordCache } from "./word.cache";
-import { List, FindByWord, FindByWordWithSenses, GetWordIdsFromCache } from "./word.service.type";
+import {
+  ListInput,
+  ListOutput,
+  FindByWordInput,
+  FindByWordOutput,
+  FindByWordWithSensesInput,
+  FindByWordWithSensesOutput,
+  GetWordIdsFromCacheInput,
+  GetWordIdsFromCacheOutput,
+} from "./word.service.type";
 
 import { dictionaryAdapter } from "@/shared/external/dictionary";
 import { wordConfig } from "@/shared/config/word.config";
@@ -25,17 +34,17 @@ const initializeWordsCache = async () => {
     {} as Record<string, number>,
   );
 
-  await wordCache.setAll(wordsObject);
+  await wordCache.setAll({ keys: wordsObject });
 
   logUtil.info(`Words cache initialized with ${words.length} words.`);
 };
 
-const getWordIdsFromCache: GetWordIdsFromCache = async (input) => {
+const getWordIdsFromCache = async (input: GetWordIdsFromCacheInput): Promise<Array<GetWordIdsFromCacheOutput>> => {
   const { words } = input;
-  return await wordCache.getIndexMany(words);
+  return await wordCache.getIndexMany({ keys: words });
 };
 
-const list: List = async (input) => {
+const list = async (input: ListInput): Promise<ListOutput> => {
   const { filters, paginate } = input;
 
   const limit = wordConfig.pagination.limit;
@@ -67,10 +76,10 @@ const list: List = async (input) => {
   };
 };
 
-const findByWord: FindByWord = async (input) => {
+const findByWord = async (input: FindByWordInput): Promise<FindByWordOutput | null> => {
   const { word } = input;
 
-  const wordFromCache = await wordCache.get(word);
+  const wordFromCache = await wordCache.get({ key: word });
 
   if (wordFromCache) {
     return wordFromCache;
@@ -92,13 +101,13 @@ const findByWord: FindByWord = async (input) => {
       entries: [...new Map(wordResponse.map((w) => [w.pos, { pos: w.pos, level: w.level }])).values()],
     };
 
-    await wordCache.set(word, wordDetails);
+    await wordCache.set({ key: word, value: wordDetails });
 
     return wordDetails;
   });
 };
 
-const findByWordWithSenses: FindByWordWithSenses = async (input) => {
+const findByWordWithSenses = async (input: FindByWordWithSensesInput): Promise<FindByWordWithSensesOutput | null> => {
   const { word } = input;
 
   const wordResponse = await findByWord({ word });
@@ -107,7 +116,7 @@ const findByWordWithSenses: FindByWordWithSenses = async (input) => {
     return null;
   }
 
-  const senses = await dictionaryAdapter.getSenses(word);
+  const senses = await dictionaryAdapter.get({ word });
   const missingPos: string[] = [];
 
   for (const [key] of senses) {

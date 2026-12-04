@@ -1,22 +1,53 @@
-import { WordFilterShape, WordDetailShape, WordDetailWithSenseShape, WordSummaryShape } from "@/shared/types/shapes/word.shape";
-import { ReqPaginate, ResPaginate } from "@/shared/types/paginate.type";
+import { PosEntity, LevelEntity, WordEntity, WordPhoneticEntity } from "@/shared/types/entities";
 
-type ListInput = { filters: WordFilterShape; paginate?: ReqPaginate };
-type ListOutput = Promise<{
-  paginate: ResPaginate;
+export type ListInput = {
+  filters: {
+    search?: string;
+    pos?: Array<PosEntity["pos"]>;
+    level?: Array<LevelEntity["level"]>;
+  };
+  paginate?: {
+    offset?: number;
+    limit?: number;
+  };
+};
+export type ListOutput = {
+  paginate: {
+    nextOffset: number;
+    hasMore: boolean;
+  };
   total: number;
-  words: WordSummaryShape[];
-}>;
-export type List = (input: ListInput) => ListOutput;
+  words: Array<
+    WordEntity & {
+      pos: Array<PosEntity["pos"]>;
+      level: Array<LevelEntity["level"]>;
+    }
+  >;
+};
 
-type FindByWordInput = { word: string };
-type FindByWordOutput = Promise<WordDetailShape | null>;
-export type FindByWord = (input: FindByWordInput) => FindByWordOutput;
+export type FindByWordInput = Pick<WordEntity, "word">;
+export type FindByWordOutput = WordEntity & {
+  phonetics: Array<Omit<WordPhoneticEntity, "wordId">>;
+  entries: Array<{
+    pos: PosEntity["pos"];
+    level: LevelEntity["level"];
+  }>;
+};
 
-type FindByWordWithSensesInput = { word: string };
-type FindByWordWithSensesOutput = Promise<WordDetailWithSenseShape | null>;
-export type FindByWordWithSenses = (input: FindByWordWithSensesInput) => FindByWordWithSensesOutput;
+export type FindByWordWithSensesInput = Pick<WordEntity, "word">;
+export type FindByWordWithSensesOutput = WordEntity & {
+  phonetics: Array<Omit<WordPhoneticEntity, "wordId">>;
+  entries: Array<{
+    pos: PosEntity["pos"];
+    level: LevelEntity["level"];
+    senses: Array<{
+      definition: string;
+      examples: string[];
+    }>;
+  }>;
+};
 
-type GetWordIdsFromCacheInput = { words: string[] };
-type GetWordIdsFromCacheOutput = (number | null)[];
-export type GetWordIdsFromCache = (input: GetWordIdsFromCacheInput) => Promise<GetWordIdsFromCacheOutput>;
+export type GetWordIdsFromCacheInput = {
+  words: Array<WordEntity["word"]>;
+};
+export type GetWordIdsFromCacheOutput = number | null;
