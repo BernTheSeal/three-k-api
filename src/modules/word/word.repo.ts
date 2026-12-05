@@ -13,24 +13,31 @@ const getAll = async (tx?: FindTxOptions) => {
 
 const list = async (params: ListParams, tx?: FindTxOptions) => {
   const { offset, limit } = params.paginate;
-  const { search, pos, level } = params.filters;
+  const { search, pos, level, status } = params.filters;
+  const { userId } = params;
 
   const conditions: string[] = [];
-  const queryParams: unknown[] = [offset, limit];
+
+  const values: unknown[] = [offset, limit, userId];
 
   if (search) {
-    queryParams.push(search);
-    conditions.push(`word ILIKE '%' || $${queryParams.length} || '%'`);
+    values.push(search);
+    conditions.push(`word ILIKE '%' || $${values.length} || '%'`);
   }
 
-  if (pos && pos.length > 0) {
-    queryParams.push(pos);
-    conditions.push(`pos && $${queryParams.length}::varchar[]`);
+  if (pos.length > 0) {
+    values.push(pos);
+    conditions.push(`pos && $${values.length}::varchar[]`);
   }
 
-  if (level && level.length > 0) {
-    queryParams.push(level);
-    conditions.push(`level && $${queryParams.length}::varchar[]`);
+  if (level.length > 0) {
+    values.push(level);
+    conditions.push(`level && $${values.length}::varchar[]`);
+  }
+
+  if (status) {
+    values.push(status);
+    conditions.push(`status = $${values.length}`);
   }
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
@@ -39,25 +46,28 @@ const list = async (params: ListParams, tx?: FindTxOptions) => {
 
   const result = await executor(
     `
-      WITH enriched_words AS (
-        SELECT 
-          w.word_id,
-          w.word,
-          array_agg(DISTINCT p.pos) AS pos, 
-          array_agg(DISTINCT l.level) AS level
+      WITH with_pos_and_level AS (
+        SELECT w.word_id, w.word,
+              array_agg(DISTINCT p.pos) AS pos,
+              array_agg(DISTINCT l.level) AS level
         FROM words w
-        JOIN word_pos_levels wpl ON w.word_id = wpl.word_id
-        JOIN pos p ON p.pos_id = wpl.pos_id
-        JOIN levels l ON l.level_id = wpl.level_id
+        LEFT JOIN word_pos_levels wpl ON wpl.word_id = w.word_id
+        LEFT JOIN pos p ON p.pos_id = wpl.pos_id
+        LEFT JOIN levels l ON l.level_id = wpl.level_id
         GROUP BY w.word_id, w.word
       ),
 
+      with_user_word AS (
+        SELECT wpal.*, uw.status, uw.is_favorite
+        FROM with_pos_and_level wpal
+        LEFT JOIN user_words uw
+          ON uw.word_id = wpal.word_id AND uw.user_id = $3
+      ),
+
       filtered_words AS (
-        SELECT 
-          *, 
-          COUNT(*) OVER()::int total_words 
-        FROM enriched_words
-        ${where}
+        SELECT *, COUNT(*) OVER()::int AS total
+        FROM with_user_word
+        ${where}  
       ),
 
       paginate_words AS (
@@ -66,9 +76,20 @@ const list = async (params: ListParams, tx?: FindTxOptions) => {
         OFFSET $1 LIMIT $2
       )
 
-      SELECT * FROM paginate_words 
+      SELECT
+        pw.word_id,
+        pw.word,
+        pw.pos,
+        pw.level,
+        pw.total,
+        CASE WHEN pw.status IS NULL
+          THEN NULL
+          ELSE json_build_object('status', pw.status, 'is_favorite', pw.is_favorite)
+        END AS user_word
+      FROM paginate_words pw
+      ORDER BY pw.word
     `,
-    queryParams,
+    values,
   );
 
   return result.rows;
@@ -90,10 +111,10 @@ const findByWord = async (params: FindByWordParams, tx?: FindTxOptions) => {
           l.level,
           wp.*
         FROM words w
-        JOIN word_pos_levels wpl ON w.word_id = wpl.word_id
-        JOIN pos p ON p.pos_id  = wpl.pos_id
-        JOIN levels l ON l.level_id  = wpl.level_id
-        JOIN word_phonetics wp ON wp.word_id = w.word_id
+        LEFT JOIN word_pos_levels wpl ON w.word_id = wpl.word_id
+        LEFT JOIN pos p ON p.pos_id  = wpl.pos_id
+        LEFT JOIN levels l ON l.level_id  = wpl.level_id
+        LEFT JOIN word_phonetics wp ON wp.word_id = w.word_id
         WHERE w.word = $1 
         ${lock}`,
     [word],

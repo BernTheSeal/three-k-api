@@ -1,19 +1,26 @@
-import { LevelEntity, PosEntity, WordEntity, WordPhoneticEntity } from "@/shared/types/entities";
+import { LevelEntity, PosEntity, UserWordEntity, WordEntity, WordPhoneticEntity } from "@/shared/types/entities";
 
 export type GetAllResult = WordEntity;
 
 export type ListParams = {
   filters: {
     search?: string;
-    pos?: Array<PosEntity["pos"]>;
-    level?: Array<LevelEntity["level"]>;
+    pos: Array<PosEntity["pos"]>;
+    level: Array<LevelEntity["level"]>;
+    status?: UserWordEntity["status"];
   };
   paginate: {
-    offset?: number;
-    limit?: number;
+    limit: number;
+    offset: number;
   };
+  userId: number;
 };
-export type ListResult = WordEntity & { pos: Array<PosEntity["pos"]>; level: Array<LevelEntity["level"]>; totalWords: number };
+export type ListResult = WordEntity & {
+  userWord: Pick<UserWordEntity, "status" | "isFavorite"> | null;
+  pos: Array<PosEntity["pos"]>;
+  level: Array<LevelEntity["level"]>;
+  total: number;
+};
 
 export type FindByWordParams = Pick<WordEntity, "word">;
 export type FindByWordResult = WordEntity & Pick<PosEntity, "pos"> & Pick<LevelEntity, "level"> & WordPhoneticEntity;

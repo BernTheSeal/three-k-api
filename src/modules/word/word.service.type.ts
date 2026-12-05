@@ -1,26 +1,26 @@
-import { PosEntity, LevelEntity, WordEntity, WordPhoneticEntity } from "@/shared/types/entities";
+import { PosEntity, LevelEntity, WordEntity, WordPhoneticEntity, UserWordEntity } from "@/shared/types/entities";
 
 export type ListInput = {
   filters: {
     search?: string;
-    pos?: Array<PosEntity["pos"]>;
-    level?: Array<LevelEntity["level"]>;
+    pos: Array<PosEntity["pos"]>;
+    level: Array<LevelEntity["level"]>;
+    status?: UserWordEntity["status"];
   };
-  paginate?: {
-    offset?: number;
-    limit?: number;
+  paginate: {
+    limit: number;
+    page: number;
   };
+  userId: number;
 };
 export type ListOutput = {
-  paginate: {
-    nextOffset: number;
-    hasMore: boolean;
-  };
+  nextPage: number | null;
   total: number;
   words: Array<
     WordEntity & {
       pos: Array<PosEntity["pos"]>;
       level: Array<LevelEntity["level"]>;
+      userWord: Pick<UserWordEntity, "status" | "isFavorite"> | null;
     }
   >;
 };

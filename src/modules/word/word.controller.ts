@@ -5,16 +5,19 @@ import { HTTP_STATUS } from "@/shared/constants/httpStatus.const";
 import { responseHelper } from "@/shared/helpers/response.helper";
 
 const list: List = async (req, res) => {
-  const { offset, ...filters } = res.locals.validatedData.query;
+  const { page, limit, ...filters } = res.locals.validatedData.query;
+  const { userId } = res.locals.user;
 
-  const { words, total, paginate } = await wordService.list({
+  const { words, total, nextPage } = await wordService.list({
     filters,
     paginate: {
-      offset,
+      page,
+      limit,
     },
+    userId,
   });
 
-  responseHelper.sendSuccess(res, HTTP_STATUS.OK, "words successfully fetched.", { total, paginate, words });
+  responseHelper.sendSuccess(res, HTTP_STATUS.OK, "words successfully fetched.", { total, nextPage, words });
 };
 
 const getByWord: GetByWord = async (req, res) => {

@@ -12,8 +12,6 @@ import {
 } from "./word.service.type";
 
 import { dictionaryAdapter } from "@/shared/external/dictionary";
-import { wordConfig } from "@/shared/config/word.config";
-import { paginationUtil } from "@/shared/utils/pagination.util";
 import { singleFlightHelper } from "@/shared/helpers/singleflight.helper";
 import { logUtil } from "@/shared/utils/log.util";
 
@@ -45,33 +43,28 @@ const getWordIdsFromCache = async (input: GetWordIdsFromCacheInput): Promise<Arr
 };
 
 const list = async (input: ListInput): Promise<ListOutput> => {
-  const { filters, paginate } = input;
+  const { filters, userId } = input;
+  const { limit, page } = input.paginate;
 
-  const limit = wordConfig.pagination.limit;
-
-  const safeOffset = paginationUtil.getSafeOffset({ limit, offset: paginate?.offset });
+  const offset = (page - 1) * limit;
 
   const words = await wordRepo.list({
     filters,
     paginate: {
       limit,
-      offset: safeOffset,
+      offset,
     },
+    userId,
   });
 
-  const firstWord = words[0];
+  const total = words[0]?.total ?? 0;
+  const nextPage = page * limit < total ? page + 1 : null;
 
-  const totalWords = firstWord ? firstWord.totalWords : 0;
-
-  const cleanedWords = words.map(({ totalWords, ...rest }) => rest);
-
-  const hasMore = totalWords > safeOffset + limit;
-
-  const nextOffset = safeOffset + limit;
+  const cleanedWords = words.map(({ total, ...rest }) => rest);
 
   return {
-    paginate: { hasMore, nextOffset },
-    total: totalWords,
+    nextPage,
+    total,
     words: cleanedWords,
   };
 };

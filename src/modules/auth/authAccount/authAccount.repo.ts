@@ -12,7 +12,6 @@ import {
 } from "./authAccount.repo.type";
 
 import { dbProvider } from "@/shared/lib/db/";
-import { AuthAccountEntity } from "@/shared/types/entities";
 import { FindTxOptions, MutateTxOptions } from "@/shared/types/transaction.type";
 
 const create = async (params: CreateParams, tx?: MutateTxOptions) => {
