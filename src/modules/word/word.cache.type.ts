@@ -2,9 +2,11 @@ import { WordEntity, WordPhoneticEntity, PosEntity, LevelEntity } from "@/shared
 
 export type SetInput = {
   key: string;
-  value: WordEntity & {
-    phonetics: Array<Omit<WordPhoneticEntity, "wordId">>;
+  value: {
+    wordId: WordEntity["wordId"];
+    word: WordEntity["word"];
     entries: Array<{ pos: PosEntity["pos"]; level: LevelEntity["level"] }>;
+    phonetics: Array<Omit<WordPhoneticEntity, "wordId">>;
   };
 };
 

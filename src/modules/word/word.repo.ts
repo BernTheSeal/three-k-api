@@ -103,24 +103,39 @@ const findByWord = async (params: FindByWordParams, tx?: FindTxOptions) => {
   const lock = dbProvider.getLock(tx?.lock);
 
   const result = await executor(
-    `
-        SELECT 
-          w.word_id,
-          w.word,
-          p.pos,
-          l.level,
-          wp.*
-        FROM words w
-        LEFT JOIN word_pos_levels wpl ON w.word_id = wpl.word_id
-        LEFT JOIN pos p ON p.pos_id  = wpl.pos_id
-        LEFT JOIN levels l ON l.level_id  = wpl.level_id
-        LEFT JOIN word_phonetics wp ON wp.word_id = w.word_id
-        WHERE w.word = $1 
-        ${lock}`,
+    ` 
+      SELECT 
+        w.word_id,
+        w.word,
+        (
+          SELECT 
+            json_agg(json_build_object(
+              'pos', p.pos,
+              'level', l.level
+            ))
+          FROM word_pos_levels wpl
+          JOIN pos p ON p.pos_id = wpl.pos_id
+          JOIN levels l ON l.level_id = wpl.level_id
+          WHERE wpl.word_id = w.word_id
+        ) AS entries,
+        (
+          SELECT 
+            json_agg(json_build_object(
+              'text' , wp.text,
+              'locale', wp.locale,
+              'mp3', wp.mp3
+            )) 
+          FROM word_phonetics wp
+          WHERE wp.word_id = w.word_id
+        ) AS phonetics
+      FROM words w
+      WHERE w.word = $1
+      ${lock}
+    `,
     [word],
   );
 
-  return result.rows;
+  return result.rows[0];
 };
 
 export const wordRepo = {

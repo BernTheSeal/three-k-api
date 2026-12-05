@@ -23,4 +23,9 @@ export type ListResult = WordEntity & {
 };
 
 export type FindByWordParams = Pick<WordEntity, "word">;
-export type FindByWordResult = WordEntity & Pick<PosEntity, "pos"> & Pick<LevelEntity, "level"> & WordPhoneticEntity;
+export type FindByWordResult = {
+  wordId: WordEntity["wordId"];
+  word: WordEntity["word"];
+  entries: Array<{ pos: PosEntity["pos"]; level: LevelEntity["level"] }>;
+  phonetics: Array<Omit<WordPhoneticEntity, "wordId">>;
+};

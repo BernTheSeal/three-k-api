@@ -26,12 +26,11 @@ export type ListOutput = {
 };
 
 export type FindByWordInput = Pick<WordEntity, "word">;
-export type FindByWordOutput = WordEntity & {
+export type FindByWordOutput = {
+  wordId: WordEntity["wordId"];
+  word: WordEntity["word"];
+  entries: Array<{ pos: PosEntity["pos"]; level: LevelEntity["level"] }>;
   phonetics: Array<Omit<WordPhoneticEntity, "wordId">>;
-  entries: Array<{
-    pos: PosEntity["pos"];
-    level: LevelEntity["level"];
-  }>;
 };
 
 export type FindByWordWithSensesInput = Pick<WordEntity, "word">;

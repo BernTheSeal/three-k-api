@@ -79,54 +79,31 @@ const findByWord = async (input: FindByWordInput): Promise<FindByWordOutput | nu
   }
 
   return await singleFlightHelper.run(`word:${word}`, async () => {
-    const wordResponse = await wordRepo.findByWord({ word });
+    const wordResult = await wordRepo.findByWord({ word });
 
-    const first = wordResponse[0];
-
-    if (!first) {
+    if (!wordResult) {
       return null;
     }
 
-    const wordDetails = {
-      wordId: first.wordId,
-      word: first.word,
-      phonetics: [...new Map(wordResponse.map((w) => [w.locale, { locale: w.locale, text: w.text, mp3: w.mp3 }])).values()],
-      entries: [...new Map(wordResponse.map((w) => [w.pos, { pos: w.pos, level: w.level }])).values()],
-    };
-
-    await wordCache.set({ key: word, value: wordDetails });
-
-    return wordDetails;
+    await wordCache.set({ key: word, value: wordResult });
+    return wordResult;
   });
 };
 
 const findByWordWithSenses = async (input: FindByWordWithSensesInput): Promise<FindByWordWithSensesOutput | null> => {
   const { word } = input;
 
-  const wordResponse = await findByWord({ word });
+  const wordResult = await findByWord({ word });
 
-  if (!wordResponse) {
+  if (!wordResult) {
     return null;
   }
 
   const senses = await dictionaryAdapter.get({ word });
-  const missingPos: string[] = [];
-
-  for (const [key] of senses) {
-    const isExists = wordResponse.entries.some((e) => e.pos == key);
-
-    if (!isExists) {
-      missingPos.push(key);
-    }
-  }
-
-  if (missingPos.length > 0) {
-    logUtil.warning(`SOME POS ARE MISSING FOR ${word}`, { payload: missingPos });
-  }
 
   const mergeWordAndSenses = {
-    ...wordResponse,
-    entries: wordResponse.entries.map((e) => ({
+    ...wordResult,
+    entries: wordResult.entries.map((e) => ({
       ...e,
       senses: senses.get(e.pos) || [],
     })),
