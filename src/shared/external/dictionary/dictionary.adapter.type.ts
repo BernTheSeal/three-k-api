@@ -1,5 +1,8 @@
 export type GetInput = { word: string };
 export type GetOutput = {
-  definition: string;
-  examples: string[];
+  pos: string;
+  senses: Array<{
+    definition: string;
+    examples: string[];
+  }>;
 };

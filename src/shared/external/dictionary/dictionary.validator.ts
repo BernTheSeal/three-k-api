@@ -10,6 +10,6 @@ const entrySchema = z.object({
   senses: z.array(senseSchema),
 });
 
-export const fetchSensesSchema = z.object({
+export const fetchEntrySchema = z.object({
   entries: z.array(entrySchema),
 });

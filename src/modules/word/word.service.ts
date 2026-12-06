@@ -99,17 +99,21 @@ const findByWordWithSenses = async (input: FindByWordWithSensesInput): Promise<F
     return null;
   }
 
-  const senses = await dictionaryAdapter.get({ word });
+  const dictionaryResponse = await dictionaryAdapter.get({ word });
 
-  const mergeWordAndSenses = {
+  const sensesByPos = new Map<string, (typeof dictionaryResponse)[0]["senses"]>();
+
+  for (const { pos, senses } of dictionaryResponse) {
+    sensesByPos.set(pos, [...(sensesByPos.get(pos) ?? []), ...senses]);
+  }
+
+  return {
     ...wordResult,
     entries: wordResult.entries.map((e) => ({
       ...e,
-      senses: senses.get(e.pos) || [],
+      senses: sensesByPos.get(e.pos) ?? [],
     })),
   };
-
-  return mergeWordAndSenses;
 };
 
 export const wordService = {
