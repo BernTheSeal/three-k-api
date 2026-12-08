@@ -8,8 +8,8 @@ import { sentenceRouter } from "@/modules/sentence";
 const apiRouter = Router();
 
 apiRouter.use("/auth", authRouter);
-apiRouter.use("/word", wordRouter);
-apiRouter.use("/user-word", userWordRouter);
-apiRouter.use("/sentence", sentenceRouter);
+apiRouter.use("/words", wordRouter);
+apiRouter.use("/users", userWordRouter);
+apiRouter.use("/sentences", sentenceRouter);
 
 export default apiRouter;

@@ -7,8 +7,8 @@ import { validate, authenticate } from "@/shared/middlewares";
 
 const userWordRouter = express.Router();
 
-userWordRouter.post("/", authenticate, validate(createSchema), userWordController.create);
-userWordRouter.delete("/:wordId", authenticate, validate(removeSchema), userWordController.remove);
-userWordRouter.patch("/:wordId", authenticate, validate(updateSchema), userWordController.update);
+userWordRouter.post("/me/words", authenticate, validate(createSchema), userWordController.create);
+userWordRouter.delete("me/words/:wordId", authenticate, validate(removeSchema), userWordController.remove);
+userWordRouter.patch("me/words/:wordId", authenticate, validate(updateSchema), userWordController.update);
 
 export { userWordRouter };
