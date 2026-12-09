@@ -15,10 +15,8 @@ const migration = {
             user_id INTEGER,
             word_id INTEGER,
             status status_enum NOT NULL DEFAULT 'learning',
-            note TEXT,
-            is_favorite BOOLEAN NOT NULL DEFAULT FALSE,
-            created_at TIMESTAMP  DEFAULT NOW(),
-            updated_at TIMESTAMP DEFAULT NOW(),
+            created_at TIMESTAMPTZ  DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW(),
             
             CONSTRAINT pk_user_words PRIMARY KEY (user_id, word_id),
             CONSTRAINT fk_user_words_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,

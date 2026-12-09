@@ -58,7 +58,7 @@ const list = async (params: ListParams, tx?: FindTxOptions) => {
       ),
 
       with_user_word AS (
-        SELECT wpal.*, uw.status, uw.is_favorite
+        SELECT wpal.*, uw.status
         FROM with_pos_and_level wpal
         LEFT JOIN user_words uw
           ON uw.word_id = wpal.word_id AND uw.user_id = $3
@@ -84,7 +84,7 @@ const list = async (params: ListParams, tx?: FindTxOptions) => {
         pw.total,
         CASE WHEN pw.status IS NULL
           THEN NULL
-          ELSE json_build_object('status', pw.status, 'is_favorite', pw.is_favorite)
+          ELSE json_build_object('status', pw.status)
         END AS user_word
       FROM paginate_words pw
       ORDER BY pw.word

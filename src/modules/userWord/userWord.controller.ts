@@ -1,16 +1,17 @@
 import { userWordService } from "./userWord.service";
-import { Create, Remove, Update } from "./userWord.dto";
+import { Remove, Upsert } from "./userWord.dto";
 
 import { responseHelper } from "@/shared/helpers/response.helper";
 import { HTTP_STATUS } from "@/shared/constants/httpStatus.const";
 
-const create: Create = async (req, res) => {
-  const { wordId, status, note, isFavorite } = res.locals.validatedData.body;
+const upsert: Upsert = async (req, res) => {
   const { userId } = res.locals.user;
+  const { wordId } = res.locals.validatedData.params;
+  const { status } = res.locals.validatedData.body;
 
-  const userWord = await userWordService.create({ wordId, userId, status, note, isFavorite });
+  const userWord = await userWordService.upsert({ userId, wordId, status });
 
-  responseHelper.sendSuccess(res, HTTP_STATUS.CREATED, "Word was successfully saved!", userWord);
+  responseHelper.sendSuccess(res, 200, "Word status saved successfully.", userWord);
 };
 
 const remove: Remove = async (req, res) => {
@@ -22,18 +23,7 @@ const remove: Remove = async (req, res) => {
   responseHelper.sendSuccess(res, HTTP_STATUS.OK, "Word was successfully removed!", { wordId });
 };
 
-const update: Update = async (req, res) => {
-  const input = res.locals.validatedData.body;
-  const { wordId } = res.locals.validatedData.params;
-  const { userId } = res.locals.user;
-
-  const updatedUserWord = await userWordService.update({ wordId, userId, ...input });
-
-  responseHelper.sendSuccess(res, HTTP_STATUS.OK, "Word is successfully updated!", { updatedUserWord });
-};
-
 export const userWordController = {
-  create,
+  upsert,
   remove,
-  update,
 };

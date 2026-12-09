@@ -1,11 +1,12 @@
-import { booleanSchema, enumSchema, numberSchema, GetInfer, objectSchema, stringSchema } from "@/shared/lib/validate";
+import { numberSchema, GetInfer, objectSchema, enumSchema } from "@/shared/lib/validate";
+import { USER_WORD_STATUS } from "@/shared/types/entities";
 
-export const createSchema = objectSchema("create", {
+export const upsertSchema = objectSchema("upsert", {
   body: objectSchema("body", {
-    wordId: numberSchema("wordId", { min: 1 }),
-    status: enumSchema("status", ["known", "learning"]),
-    note: stringSchema("note").nullable(),
-    isFavorite: booleanSchema("isFavorite"),
+    status: enumSchema("status", USER_WORD_STATUS).optional(),
+  }),
+  params: objectSchema("params", {
+    wordId: numberSchema("word id", { fromString: true }),
   }),
 });
 
@@ -15,17 +16,5 @@ export const removeSchema = objectSchema("remove", {
   }),
 });
 
-export const updateSchema = objectSchema("update", {
-  body: objectSchema("body", {
-    status: enumSchema("status", ["known", "learning"]).optional(),
-    note: stringSchema("note").nullable().optional(),
-    isFavorite: booleanSchema("isFavorite").optional(),
-  }),
-  params: objectSchema("params", {
-    wordId: numberSchema("wordId", { min: 1, fromString: true }),
-  }),
-});
-
-export type CreateDto = GetInfer<typeof createSchema>;
+export type UpsertDto = GetInfer<typeof upsertSchema>;
 export type RemoveDto = GetInfer<typeof removeSchema>;
-export type UpdateDto = GetInfer<typeof updateSchema>;

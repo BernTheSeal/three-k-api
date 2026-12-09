@@ -1,10 +1,10 @@
-import { CreateInput, CreateOutput, RemoveInput, RemoveOutput, UpdateInput, UpdateOutput } from "./userWord.service.type";
+import { RemoveInput, RemoveOutput, UpsertInput, UpsertOutput } from "./userWord.service.type";
 import { userWordRepo } from "./userWord.repo";
 
 import { NotFoundError } from "@/shared/errors";
 
-const create = async (input: CreateInput): Promise<CreateOutput> => {
-  return userWordRepo.create(input);
+const upsert = async (input: UpsertInput): Promise<UpsertOutput> => {
+  return await userWordRepo.upsert(input);
 };
 
 const remove = async (input: RemoveInput): Promise<RemoveOutput> => {
@@ -17,18 +17,7 @@ const remove = async (input: RemoveInput): Promise<RemoveOutput> => {
   return removedUserWord;
 };
 
-const update = async (input: UpdateInput): Promise<UpdateOutput> => {
-  const updatedUserWord = await userWordRepo.update(input);
-
-  if (!updatedUserWord) {
-    throw new NotFoundError({ message: "The word is not in your saved list.", code: "USER_WORD_NOT_FOUND" });
-  }
-
-  return updatedUserWord;
-};
-
 export const userWordService = {
-  create,
+  upsert,
   remove,
-  update,
 };

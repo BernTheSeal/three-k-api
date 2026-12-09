@@ -1,11 +1,9 @@
-export const STATUS = ["known", "learning"] as const;
+export const USER_WORD_STATUS = ["known", "learning"] as const;
 
 export type UserWordEntity = {
   userId: number;
   wordId: number;
-  status: (typeof STATUS)[number];
-  isFavorite: boolean;
-  note: string | null;
+  status: (typeof USER_WORD_STATUS)[number];
   createdAt: Date;
   updatedAt: Date;
 };

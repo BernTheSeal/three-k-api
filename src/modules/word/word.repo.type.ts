@@ -16,7 +16,7 @@ export type ListParams = {
   userId: number;
 };
 export type ListResult = WordEntity & {
-  userWord: Pick<UserWordEntity, "status" | "isFavorite"> | null;
+  userWord: Pick<UserWordEntity, "status"> | null;
   pos: Array<PosEntity["pos"]>;
   level: Array<LevelEntity["level"]>;
   total: number;

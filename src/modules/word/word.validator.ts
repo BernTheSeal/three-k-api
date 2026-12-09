@@ -1,5 +1,5 @@
 import { enumSchema, arraySchema, stringSchema, objectSchema, GetInfer, numberSchema } from "@/shared/lib/validate";
-import { POS, STATUS } from "@/shared/types/entities";
+import { POS, USER_WORD_STATUS } from "@/shared/types/entities";
 
 export const listSchema = objectSchema("list", {
   query: objectSchema("query", {
@@ -8,7 +8,7 @@ export const listSchema = objectSchema("list", {
     search: stringSchema("search", { min: 1 }).optional(),
     pos: arraySchema("pos", enumSchema("pos elements", POS), { fromUrl: true }).default([]),
     level: arraySchema("levels", enumSchema("level ", ["a1", "a2", "b1", "b2", "c1", "c2"]), { fromUrl: true }).default([]),
-    status: enumSchema("status", STATUS).optional(),
+    status: enumSchema("status", USER_WORD_STATUS).optional(),
   }),
 });
 

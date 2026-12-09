@@ -20,7 +20,7 @@ export type ListOutput = {
     WordEntity & {
       pos: Array<PosEntity["pos"]>;
       level: Array<LevelEntity["level"]>;
-      userWord: Pick<UserWordEntity, "status" | "isFavorite"> | null;
+      userWord: Pick<UserWordEntity, "status"> | null;
     }
   >;
 };
