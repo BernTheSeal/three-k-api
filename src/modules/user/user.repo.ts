@@ -1,7 +1,16 @@
-import { ActivateByIdParams, CreateParams, CreateResult, FindByIdParams, FindByIdResult } from "./user.repo.type";
+import {
+  ActivateByIdParams,
+  CreateParams,
+  CreateResult,
+  FindByIdParams,
+  FindByIdResult,
+  GetSettingResult,
+  GetSettingsParams,
+  UpdateSettingsParams,
+  UpdateSettingsResult,
+} from "./user.repo.type";
 
 import { dbProvider } from "@/shared/lib/db";
-import { UserEntity } from "@/shared/types/entities";
 import { FindTxOptions, MutateTxOptions } from "@/shared/types/transaction.type";
 
 const create = async (params: CreateParams, tx?: MutateTxOptions) => {
@@ -54,8 +63,46 @@ const activateById = async (params: ActivateByIdParams, tx?: MutateTxOptions) =>
   );
 };
 
+const getSettings = async (params: GetSettingsParams) => {
+  const { userId } = params;
+
+  const executor = dbProvider.getExecutor<GetSettingResult>();
+
+  const result = await executor(
+    `
+    SELECT * FROM user_settings
+    WHERE user_id = $1
+    `,
+    [userId],
+  );
+
+  return result.rows[0];
+};
+
+const updateSettings = async (params: UpdateSettingsParams) => {
+  const { userId, isSentencesPublic } = params;
+
+  const executor = dbProvider.getExecutor<UpdateSettingsResult>();
+
+  const result = await executor(
+    `
+      UPDATE user_settings
+      SET
+        is_sentences_public = COALESCE($2, is_sentences_public),
+        updated_at = NOW()
+      WHERE user_id = $1
+      RETURNING *;
+    `,
+    [userId, isSentencesPublic],
+  );
+
+  return result.rows[0]!;
+};
+
 export const userRepo = {
   create,
   findById,
   activateById,
+  getSettings,
+  updateSettings,
 };
