@@ -11,9 +11,6 @@ const migration = {
         DROP COLUMN IF EXISTS google_id,
         DROP COLUMN IF EXISTS photo_url,
         DROP COLUMN IF EXISTS is_email_verified;
-
-    ALTER TABLE users
-        ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
       
     DO $$ BEGIN     
       CREATE TYPE provider_enum AS ENUM ('local', 'google');
@@ -44,9 +41,6 @@ const migration = {
     await client.query(`
       DROP TABLE IF EXISTS auth_accounts;
       DROP TYPE IF EXISTS provider_enum;
-
-      ALTER TABLE users
-        DROP COLUMN IF EXISTS is_active;
 
       ALTER TABLE users
         ADD COLUMN IF NOT EXISTS email VARCHAR(255),

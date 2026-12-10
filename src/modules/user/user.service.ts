@@ -14,9 +14,9 @@ import { RequireMutateTxOptions } from "@/shared/types/transaction.type";
 import { InternalServerError } from "@/shared/errors";
 
 const create = async (input: CreateInput, tx: RequireMutateTxOptions): Promise<CreateOutput> => {
-  const { username, isActive } = input;
+  const { username } = input;
 
-  const user = await userRepo.create({ username, isActive }, tx);
+  const user = await userRepo.create({ username }, tx);
   await userSettingRepo.create({ userId: user.userId, isSentencesPublic: true }, tx);
 
   return user;
@@ -25,7 +25,7 @@ const create = async (input: CreateInput, tx: RequireMutateTxOptions): Promise<C
 const getSettings = async (input: GetSettingsInput): Promise<GetSettingsOutput> => {
   const { userId } = input;
 
-  const settings = await userRepo.getSettings({ userId });
+  const settings = await userSettingRepo.get({ userId });
 
   if (!settings) {
     throw new InternalServerError({
@@ -49,7 +49,7 @@ const updateSettings = async (input: UpdateSettingsInput): Promise<UpdateSetting
     });
   }
 
-  const updatedSettings = await userRepo.updateSettings({ userId, isSentencesPublic: changes.isSentencesPublic });
+  const updatedSettings = await userSettingRepo.update({ userId, isSentencesPublic: changes.isSentencesPublic });
 
   return updatedSettings;
 };

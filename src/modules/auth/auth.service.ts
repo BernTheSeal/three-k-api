@@ -36,7 +36,7 @@ const register = async (input: RegisterInput): Promise<RegisterOutput> => {
   const expiresAt = authHelper.getRefreshTokenExpiresAt();
 
   const { user, authAccount } = await dbProvider.withTransaction(async (client) => {
-    const user = await userService.create({ username, isActive: true }, { client });
+    const user = await userService.create({ username }, { client });
 
     const authAccount = await authAccountRepo.create(
       {
@@ -176,7 +176,7 @@ const loginGoogle = async (input: LoginGoogleInput): Promise<LoginGoogleOutput> 
     const randomUsername = authHelper.generateUsername(email);
 
     const data = await dbProvider.withTransaction(async (client) => {
-      const user = await userService.create({ username: randomUsername, isActive: true }, { client });
+      const user = await userService.create({ username: randomUsername }, { client });
 
       const authAccount = await authAccountRepo.create(
         {
