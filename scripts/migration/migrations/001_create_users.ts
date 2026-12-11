@@ -5,26 +5,20 @@ const migration = {
 
   up: async (client: PoolClient) => {
     await client.query(`
-        CREATE TABLE IF NOT EXISTS users (
-        user_id        SERIAL PRIMARY KEY,
-        email          VARCHAR(255),
-        username       VARCHAR(50),
-        password_hash  VARCHAR(255),
-        google_id      VARCHAR(255),
-        photo_url      VARCHAR(255),
-        is_email_verified BOOLEAN DEFAULT FALSE,
-        created_at     TIMESTAMP DEFAULT NOW(),
-        updated_at     TIMESTAMP DEFAULT NOW(),
+      CREATE TABLE users (
+        user_id SERIAL NOT NULL,
+        username VARCHAR(50) NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
-        CONSTRAINT uq_users_email     UNIQUE (email),
-        CONSTRAINT uq_users_username  UNIQUE (username),
-        CONSTRAINT uq_users_google_id UNIQUE (google_id)
+        CONSTRAINT pk_users PRIMARY KEY (user_id),
+        CONSTRAINT uq_users_username UNIQUE (username)
       );
     `);
   },
 
   down: async (client: PoolClient) => {
-    await client.query(`DROP TABLE IF EXISTS users CASCADE`);
+    await client.query(`DROP TABLE users CASCADE`);
   },
 };
 

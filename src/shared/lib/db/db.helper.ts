@@ -10,13 +10,13 @@ const errorMapper = (error: DatabaseError): ConflictError | InternalServerError 
       case "idx_one_active_token":
         return new ConflictError({ message: "token is already active!", code: "TOKEN_ALREADY_ACTIVE" });
 
-      case "uq_auth_provider_account":
+      case "uq_auth_accounts_provider_account_provider":
         return new ConflictError({ message: "Account already exists!", code: "ACCOUNT_ALREADY_EXISTS" });
 
-      case "uq_auth_user_provider":
+      case "uq_auth_accounts_user_provider":
         return new ConflictError({ message: "Provider already linked!", code: "PROVIDER_ALREADY_LINKED" });
 
-      case "uq_auth_email_provider":
+      case "uq_auth_accounts_email_provider":
         return new ConflictError({ message: "Email already linked to another account.", code: "EMAIL_ALREADY_LINKED" });
 
       case "pk_user_words":

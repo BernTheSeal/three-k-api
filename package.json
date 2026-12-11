@@ -9,7 +9,9 @@
     "type-check": "tsc --noEmit --watch",
     "db:migrate": "npx tsx --env-file=.env scripts/migration/migrate.ts",
     "db:seed": "npx tsx --env-file=.env scripts/seed/seed.ts",
+    "db:reset": "npx tsx --env-file=.env scripts/db/reset.ts",
     "db:setup": "npm run db:migrate && npm run db:seed",
+    "db:fresh": "npm run db:reset && npm run db:migrate && npm run db:seed -- --yes",
     "test:k6": "k6 run test/k6.js"
   },
   "keywords": [],

@@ -11,10 +11,10 @@ const upsert = async (params: UpsertParams, tx?: MutateTxOptions) => {
   const result = await executor(
     `
     INSERT INTO user_words (user_Id, word_id, status)
-    VALUES ($1, $2 , COALESCE($3::status_enum, 'learning'))
+    VALUES ($1, $2 , COALESCE($3::user_words_status, 'learning'))
     ON CONFLICT (user_id, word_id)
     DO UPDATE SET
-      status = COALESCE($3::status_enum, user_words.status),
+      status = COALESCE($3::user_words_status, user_words.status),
       updated_at = NOW()
     RETURNING *
   `,

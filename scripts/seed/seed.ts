@@ -47,13 +47,17 @@ const truncateTables = async (client: PoolClient) => {
 };
 
 export const seed = async () => {
-  logUtil.warning("This will delete all existing data and reseed the database.");
+  const skipConfirm = process.argv.includes("--yes");
 
-  const confirmed = await confirm("Are you sure you want to continue?");
+  if (!skipConfirm) {
+    logUtil.warning("This will delete all existing data and reseed the database.");
 
-  if (!confirmed) {
-    logUtil.info("Seed operation cancelled.");
-    process.exit(0);
+    const confirmed = await confirm("Are you sure you want to continue?");
+
+    if (!confirmed) {
+      logUtil.info("Seed operation cancelled.");
+      process.exit(0);
+    }
   }
 
   logUtil.title("SEED OPERATION STARTING...");
