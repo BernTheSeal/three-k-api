@@ -5,6 +5,7 @@ import { wordRouter } from "@/modules/word";
 import { userWordRouter } from "@/modules/userWord";
 import { sentenceRouter } from "@/modules/sentence";
 import { userRouter } from "@/modules/user";
+import { feedRouter } from "@/modules/feed";
 
 const apiRouter = Router();
 
@@ -13,5 +14,6 @@ apiRouter.use("/words", wordRouter);
 apiRouter.use("/users", userRouter);
 apiRouter.use("/users", userWordRouter);
 apiRouter.use("/sentences", sentenceRouter);
+apiRouter.use("/feed", feedRouter);
 
 export default apiRouter;
