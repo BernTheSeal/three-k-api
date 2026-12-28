@@ -10,3 +10,4 @@ export * from "./wordPhonetic.entity";
 export * from "./sentence.entity";
 export * from "./sentenceWord.entity";
 export * from "./userSetting.entity";
+export * from "./sentenceReaction.entity";

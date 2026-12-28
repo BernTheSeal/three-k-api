@@ -28,6 +28,9 @@ const errorMapper = (error: DatabaseError): ConflictError | InternalServerError 
       case "fk_user_words_word":
         return new NotFoundError({ message: "Word not found", code: "WORD_NOT_FOUND" });
 
+      case "fk_sentence_reactions_sentence":
+        return new NotFoundError({ message: "Sentence not found", code: "SENTENCE_NOT_FOUND" });
+
       default:
         return new InternalServerError({
           message: `Unmapped constraint => ${error.constraint}`,
