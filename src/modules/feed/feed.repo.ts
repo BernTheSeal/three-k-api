@@ -48,12 +48,20 @@ const list = async (params: ListParams) => {
       ORDER BY s.sentence_id DESC
       LIMIT $${limitParamIndex}
     )
-    
+
     SELECT
       fd.sentence_id,
       fd.user_id,
       fd.created_at,
       u.username,
+      my_sr.status AS user_reaction,
+
+      (
+        SELECT COUNT(*)::int FROM sentence_reactions sr
+        WHERE sr.sentence_id = fd.sentence_id
+          AND sr.status = 'like'
+      ) AS like_count,
+
       json_agg(
         json_build_object(
           'word_id', sw.word_id,
@@ -68,6 +76,7 @@ const list = async (params: ListParams) => {
           'user_status', uw.status
         ) ORDER BY sw.position
       ) AS words
+
     FROM filtered_feed fd
 
     JOIN users u ON u.user_id = fd.user_id
@@ -75,8 +84,9 @@ const list = async (params: ListParams) => {
     JOIN pos p ON p.pos_id = sw.pos_id
     LEFT JOIN words w ON w.word_id = sw.word_id
     LEFT JOIN user_words uw ON uw.word_id = sw.word_id AND uw.user_id = $${userIdParamIndex}
+    LEFT JOIN sentence_reactions my_sr ON my_sr.sentence_id = fd.sentence_id AND my_sr.user_id = $${userIdParamIndex}
 
-    GROUP BY fd.sentence_id, fd.user_id, fd.created_at, u.username
+    GROUP BY fd.sentence_id, fd.user_id, fd.created_at, u.username, my_sr.status
     ORDER BY fd.sentence_id DESC
     `,
     values,
